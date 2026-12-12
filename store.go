@@ -360,12 +360,29 @@ func (n *node) Drop(data interface{}) error {
 }
 
 func (n *node) drop(tx *bolt.Tx, bucketName string) error {
-	bucket := n.GetBucket(tx)
-	if bucket == nil {
-		return tx.DeleteBucket([]byte(bucketName))
+	if tx.DB() == nil {
+		return bolt.ErrTxClosed
+	}
+	if !tx.Writable() {
+		return bolt.ErrTxNotWritable
 	}
 
-	return bucket.DeleteBucket([]byte(bucketName))
+	var err error
+	if len(n.rootBucket) == 0 {
+		err = tx.DeleteBucket([]byte(bucketName))
+	} else {
+		bucket := n.GetBucket(tx)
+		if bucket == nil {
+			return ErrNotFound
+		}
+		err = bucket.DeleteBucket([]byte(bucketName))
+	}
+
+	if err == bolt.ErrBucketNotFound {
+		return ErrNotFound
+	}
+
+	return err
 }
 
 // DeleteStruct deletes a structure from the associated bucket
