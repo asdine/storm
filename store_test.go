@@ -603,6 +603,35 @@ func TestDropByString(t *testing.T) {
 	})
 }
 
+func TestDropMissingBucket(t *testing.T) {
+	db, cleanup := createDB(t)
+	defer cleanup()
+
+	err := db.From("existing").Save(&SimpleUser{ID: 10, Name: "John"})
+	require.NoError(t, err)
+
+	cases := []struct {
+		name string
+		drop func() error
+	}{
+		{name: "missing root", drop: func() error { return db.Drop("missing") }},
+		{name: "missing child on existing parent", drop: func() error { return db.From("existing").Drop("missing") }},
+		{name: "missing parent with same-name top-level bucket", drop: func() error { return db.From("missing").Drop("existing") }},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			require.Equal(t, ErrNotFound, tc.drop())
+		})
+	}
+
+	err = db.Bolt.View(func(tx *bolt.Tx) error {
+		require.NotNil(t, db.From().GetBucket(tx, "existing"))
+		return nil
+	})
+	require.NoError(t, err)
+}
+
 func TestDropByStruct(t *testing.T) {
 	db, cleanup := createDB(t)
 	defer cleanup()
