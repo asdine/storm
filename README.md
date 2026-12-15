@@ -420,6 +420,11 @@ See the [documentation](https://godoc.org/github.com/asdine/storm#Query) for a c
 
 ### Transactions
 
+You can call `Save`, `Update`, `One`, and `All` directly on a `DB` or `Node` because
+Storm handles Bolt transactions automatically, so no surrounding Bolt view, update, or
+batch is required. Use `db.Begin(true)` and call methods on the returned node when
+multiple writes must succeed or fail atomically.
+
 ```go
 tx, err := db.Begin(true)
 if err != nil {
