@@ -26,6 +26,19 @@ func TestNode(t *testing.T) {
 	require.Equal(t, []string{"a", "b", "c", "d", "e"}, node2.rootBucket)
 }
 
+func TestNodeFromSiblingBuckets(t *testing.T) {
+	root := make([]string, 1, 2)
+	root[0] = "a"
+	parent := &node{rootBucket: root}
+
+	child1 := parent.From("b")
+	child2 := parent.From("c")
+
+	require.Equal(t, []string{"a", "b"}, child1.Bucket())
+	require.Equal(t, []string{"a", "c"}, child2.Bucket())
+	require.Equal(t, []string{"a"}, parent.Bucket())
+}
+
 func TestNodeWithTransaction(t *testing.T) {
 	db, cleanup := createDB(t)
 	defer cleanup()
