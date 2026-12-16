@@ -63,7 +63,7 @@ type node struct {
 // From returns a new Storm Node with a new bucket root below the current.
 // All DB operations on the new node will be executed relative to this bucket.
 func (n node) From(addend ...string) Node {
-	n.rootBucket = append(n.rootBucket, addend...)
+	n.rootBucket = append(n.rootBucket[:len(n.rootBucket):len(n.rootBucket)], addend...)
 	return &n
 }
 
